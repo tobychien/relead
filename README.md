@@ -38,6 +38,24 @@ python src/build.py      # 產生 out/index.html
 
 新寫法掉到 71%，所以正式版的備註萃取會改用本地小型語言模型。
 
+## 公開真實資料驗證
+
+模擬資料一定偏樂觀，所以另外用 [UCI Bank Marketing](https://doi.org/10.24432/C5K306)（葡萄牙銀行電話行銷，41,188 通，CC BY 4.0）檢驗：同樣是顧問打電話、對方買不買，且有「上次聯繫結果」。拿掉通話秒數（打完才知道），依時間前 75% 訓練、後 25% 測試，撥打量固定 30%。
+
+```bash
+python src/validate_public.py   # 自動下載資料到 data/（不進版控）
+```
+
+| 情境 | 階段規則（依上次結果） | ReLead 排序 | 階段＋分數 |
+|---|---|---|---|
+| 全部名單（AUC 0.69） | 1,153 | **1,342（+16%）** | 1,230 |
+| 拿掉時機訊號（當月經濟指標） | 1,157 | 1,106（−4%） | 1,108 |
+| 只看之前聯繫過的人 | 827 | 791（−4%） | 830（+0.4%） |
+
+結論：增益主要來自「什麼時候打」；對回撥族群，上次結果本身已是強訊號。所以 ReLead 把時機訊號列為必要欄位，並預設採「保留階段順序、同階段內用分數排序」。
+
+> Data: Moro, S., Rita, P., & Cortez, P. (2014). Bank Marketing [Dataset]. UCI Machine Learning Repository. https://doi.org/10.24432/C5K306 (CC BY 4.0)
+
 ![累積涵蓋成交曲線](out/lift.png)
 
 ## 技術
@@ -57,6 +75,7 @@ python src/build.py      # 產生 out/index.html
 src/simulate.py    模擬資料產生、模型訓練與驗證 → out/metrics.json、leads_sample.json、lift.png
 src/build.py       把結果塞進 template.html → out/index.html
 src/template.html  顧問工作台介面
+src/validate_public.py  用公開真實資料驗證 → out/public_validation.json
 out/               產出結果（已附上一份，可直接打開）
 docs/              截圖
 ```
@@ -64,8 +83,9 @@ docs/              截圖
 ## 路線圖
 
 - [x] v1：原型與模擬驗證
-- [ ] v2：去識別歷史資料回測，換上本地語言模型做備註萃取
-- [ ] v3：兩組顧問 A/B 試行 4 週
+- [x] 公開真實資料驗證（UCI Bank Marketing）
+- [ ] v2：自建中文備註測試集，換上本地語言模型做備註萃取
+- [ ] v3：找合作業者，兩組顧問 A/B 試行 4 週
 - [ ] 擴充：LINE／EDM 自動觸達；其他靠電話成交的行業
 
 ## 授權

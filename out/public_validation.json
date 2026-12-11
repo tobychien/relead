@@ -1,0 +1,59 @@
+{
+  "dataset": "UCI Bank Marketing (bank-additional-full), CC BY 4.0, doi:10.24432/C5K306",
+  "all_leads": {
+    "n_train": 30891,
+    "n_test": 10297,
+    "base_rate_test": 0.2581,
+    "auc": 0.691,
+    "top20_capture": 0.381,
+    "calls": 3089,
+    "conv_rule": 1153,
+    "conv_ai": 1342,
+    "conv_rule_plus_ai": 1230,
+    "conv_total": 2658,
+    "uplift_ai": 0.164,
+    "uplift_rule_plus_ai": 0.067
+  },
+  "all_leads_no_macro": {
+    "n_train": 30891,
+    "n_test": 10297,
+    "base_rate_test": 0.2581,
+    "auc": 0.557,
+    "top20_capture": 0.255,
+    "calls": 3089,
+    "conv_rule": 1157,
+    "conv_ai": 1106,
+    "conv_rule_plus_ai": 1108,
+    "conv_total": 2658,
+    "uplift_ai": -0.044,
+    "uplift_rule_plus_ai": -0.042
+  },
+  "recontact_only": {
+    "n_train": 1551,
+    "n_test": 4074,
+    "base_rate_test": 0.3304,
+    "auc": 0.747,
+    "top20_capture": 0.392,
+    "calls": 1222,
+    "conv_rule": 824,
+    "conv_ai": 739,
+    "conv_rule_plus_ai": 831,
+    "conv_total": 1346,
+    "uplift_ai": -0.103,
+    "uplift_rule_plus_ai": 0.008
+  },
+  "recontact_trained_on_all": {
+    "n_train": 30891,
+    "n_test": 4074,
+    "base_rate_test": 0.3304,
+    "auc": 0.76,
+    "top20_capture": 0.416,
+    "calls": 1222,
+    "conv_rule": 827,
+    "conv_ai": 791,
+    "conv_rule_plus_ai": 830,
+    "conv_total": 1346,
+    "uplift_ai": -0.044,
+    "uplift_rule_plus_ai": 0.004
+  }
+}
