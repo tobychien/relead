@@ -1,0 +1,62 @@
+{
+  "note_extraction": {
+    "seen_phrasing_acc": 1.0,
+    "unseen_phrasing_acc": 0.714,
+    "unseen_macro_f1": 0.704,
+    "unseen_n": 28,
+    "classes": [
+      "價格考量",
+      "時間太忙",
+      "已在別處學",
+      "不需要",
+      "空號錯號",
+      "還在考慮",
+      "多次未接"
+    ],
+    "model": "TF-IDF 字元 n-gram + 邏輯迴歸（輕量基準）"
+  },
+  "scoring": {
+    "auc": 0.818,
+    "top20_capture": 0.611,
+    "train_months": "1-9",
+    "test_months": "10-12",
+    "base_rate": 0.0325
+  },
+  "same_calls": {
+    "per_month": [
+      {
+        "month": 10,
+        "pool": 3669,
+        "calls": 1100,
+        "conv_rule": 37,
+        "conv_ai": 75,
+        "conv_all": 103
+      },
+      {
+        "month": 11,
+        "pool": 4347,
+        "calls": 1303,
+        "conv_rule": 60,
+        "conv_ai": 153,
+        "conv_all": 211
+      },
+      {
+        "month": 12,
+        "pool": 3664,
+        "calls": 1097,
+        "conv_rule": 58,
+        "conv_ai": 139,
+        "conv_all": 185
+      }
+    ],
+    "uplift": 1.368,
+    "calls_saved_for_same_conversions": 0.757
+  },
+  "waste_calls_test": 2245,
+  "data": {
+    "rows": 47703,
+    "months": 12,
+    "cap_per_month": 1200,
+    "note": "全部為模擬資料"
+  }
+}

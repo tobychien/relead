@@ -1,0 +1,9 @@
+__pycache__/
+*.pyc
+.venv/
+.DS_Store
+Thumbs.db
+# 真實資料一律不進版控
+data/
+*.xlsx
+*.csv
