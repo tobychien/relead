@@ -38,6 +38,8 @@ python src/build.py      # 產生 out/index.html
 
 新寫法掉到 71%，所以正式版的備註萃取會改用本地小型語言模型。
 
+![累積涵蓋成交曲線（模擬資料）](out/lift.png)
+
 ## 公開真實資料驗證
 
 模擬資料一定偏樂觀，所以另外用 [UCI Bank Marketing](https://doi.org/10.24432/C5K306)（葡萄牙銀行電話行銷，41,188 通，CC BY 4.0）檢驗：同樣是顧問打電話、對方買不買，且有「上次聯繫結果」。拿掉通話秒數（打完才知道），依時間前 75% 訓練、後 25% 測試，撥打量固定 30%。
@@ -55,8 +57,6 @@ python src/validate_public.py   # 自動下載資料到 data/（不進版控）
 結論：增益主要來自「什麼時候打」；對回撥族群，上次結果本身已是強訊號。所以 ReLead 把時機訊號列為必要欄位，並預設採「保留階段順序、同階段內用分數排序」。
 
 > Data: Moro, S., Rita, P., & Cortez, P. (2014). Bank Marketing [Dataset]. UCI Machine Learning Repository. https://doi.org/10.24432/C5K306 (CC BY 4.0)
-
-![累積涵蓋成交曲線](out/lift.png)
 
 ## 技術
 
