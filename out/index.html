@@ -63,7 +63,7 @@ img.chart{max-width:100%;border-radius:8px;border:1px solid var(--line)}
 <body>
 <header>
   <h1>ReLead 名單回溫代理</h1>
-  <span class="tag">原型・全部為模擬資料</span>
+  <span class="tag">原型・名單為模擬資料</span>
   <nav>
     <button data-tab="desk" class="on">今日撥打清單</button>
     <button data-tab="how">運作流程</button>
@@ -103,7 +103,7 @@ img.chart{max-width:100%;border-radius:8px;border:1px solid var(--line)}
   <div class="panel">
     <h2>和現在的做法差在哪</h2>
     <table>
-      <tr><th>項目</th><th>現在</th><th>ReLead</th></tr>
+      <tr><th>項目</th><th style="text-align:left">現在</th><th style="text-align:left">ReLead</th></tr>
       <tr><td>挑名單</td><td style="text-align:left">依階段固定比例、派單日舊到新</td><td style="text-align:left">依每個人的回購機率</td></tr>
       <tr><td>顧問備註</td><td style="text-align:left">自由文字，沒人再看</td><td style="text-align:left">自動轉成原因欄位，進模型</td></tr>
       <tr><td>開場白</td><td style="text-align:left">每通自己想</td><td style="text-align:left">依上次拒絕原因給建議</td></tr>
@@ -114,7 +114,17 @@ img.chart{max-width:100%;border-radius:8px;border:1px solid var(--line)}
 </section>
 
 <section id="proof" class="hide">
-  <div class="warn">以下數字來自程式產生的 47,703 筆模擬名單（12 個月），用來驗證流程跑得通，不代表真實成效。真實成效要用公司去識別資料回測。</div>
+  <div class="panel">
+    <h2>公開真實資料驗證（UCI Bank Marketing，41,188 通電話行銷，CC BY 4.0）</h2>
+    <p>依時間前 75% 訓練、後 25% 測試，撥打量固定 30%，和「依上次結果排序」的階段規則比較。</p>
+    <div class="kpis" style="margin:12px 0 4px">
+      <div class="kpi"><b id="u-up">-</b><span>同樣撥打量，成交增加</span></div>
+      <div class="kpi"><b id="u-conv">-</b><span>成交筆數：階段規則 → ReLead</span></div>
+      <div class="kpi"><b id="u-auc">-</b><span>排序準確度 AUC</span></div>
+      <div class="kpi"><b id="u-nomacro">-</b><span>拿掉時機訊號後（增益來自抓時機）</span></div>
+    </div>
+  </div>
+  <div class="warn">以下為模擬資料（程式產生的 47,703 筆名單，12 個月），用來驗證整條流程跑得通。規則是自己設定的，數字一定偏樂觀；成效請以上方公開真實資料為準。</div>
   <div class="kpis">
     <div class="kpi"><b id="p-auc">-</b><span>排序準確度 AUC（測試 10–12 月）</span></div>
     <div class="kpi"><b id="p-top">-</b><span>前 20% 名單涵蓋的成交</span></div>
@@ -199,6 +209,65 @@ const M = {
     "note": "全部為模擬資料"
   }
 };
+const U = {
+  "dataset": "UCI Bank Marketing (bank-additional-full), CC BY 4.0, doi:10.24432/C5K306",
+  "all_leads": {
+    "n_train": 30891,
+    "n_test": 10297,
+    "base_rate_test": 0.2581,
+    "auc": 0.691,
+    "top20_capture": 0.381,
+    "calls": 3089,
+    "conv_rule": 1153,
+    "conv_ai": 1342,
+    "conv_rule_plus_ai": 1230,
+    "conv_total": 2658,
+    "uplift_ai": 0.164,
+    "uplift_rule_plus_ai": 0.067
+  },
+  "all_leads_no_macro": {
+    "n_train": 30891,
+    "n_test": 10297,
+    "base_rate_test": 0.2581,
+    "auc": 0.557,
+    "top20_capture": 0.255,
+    "calls": 3089,
+    "conv_rule": 1157,
+    "conv_ai": 1106,
+    "conv_rule_plus_ai": 1108,
+    "conv_total": 2658,
+    "uplift_ai": -0.044,
+    "uplift_rule_plus_ai": -0.042
+  },
+  "recontact_only": {
+    "n_train": 1551,
+    "n_test": 4074,
+    "base_rate_test": 0.3304,
+    "auc": 0.747,
+    "top20_capture": 0.392,
+    "calls": 1222,
+    "conv_rule": 824,
+    "conv_ai": 739,
+    "conv_rule_plus_ai": 831,
+    "conv_total": 1346,
+    "uplift_ai": -0.103,
+    "uplift_rule_plus_ai": 0.008
+  },
+  "recontact_trained_on_all": {
+    "n_train": 30891,
+    "n_test": 4074,
+    "base_rate_test": 0.3304,
+    "auc": 0.76,
+    "top20_capture": 0.416,
+    "calls": 1222,
+    "conv_rule": 827,
+    "conv_ai": 791,
+    "conv_rule_plus_ai": 830,
+    "conv_total": 1346,
+    "uplift_ai": -0.044,
+    "uplift_rule_plus_ai": 0.004
+  }
+};
 const pct = x => (x*100).toFixed(0) + '%';
 const $ = s => document.querySelector(s);
 const SKIP = new Set(['空號錯號','不需要']);
@@ -256,6 +325,11 @@ $('#p-save').textContent = pct(S.calls_saved_for_same_conversions);
 S.per_month.forEach(r => $('#p-table').insertAdjacentHTML('beforeend',
   `<tr><td>${r.month} 月</td><td>${r.pool.toLocaleString()}</td><td>${r.calls.toLocaleString()}</td><td>${r.conv_rule}</td><td><b>${r.conv_ai}</b></td></tr>`));
 const N = M.note_extraction;
+const UA = U.all_leads, UN = U.all_leads_no_macro;
+$('#u-up').textContent = '+' + pct(UA.uplift_ai);
+$('#u-conv').textContent = UA.conv_rule.toLocaleString() + ' → ' + UA.conv_ai.toLocaleString();
+$('#u-auc').textContent = UA.auc.toFixed(2);
+$('#u-nomacro').textContent = (UN.uplift_ai >= 0 ? '+' : '−') + pct(Math.abs(UN.uplift_ai));
 $('#p-note').textContent = `訓練時看過的寫法：準確率 ${pct(N.seen_phrasing_acc)}；沒看過的新寫法（${N.unseen_n} 句）：準確率 ${pct(N.unseen_phrasing_acc)}。新寫法掉到七成，所以正式版改用本地小型語言模型萃取，這是下一步要驗證的重點。`;
 </script>
 </body>
