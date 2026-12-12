@@ -73,7 +73,7 @@ img.chart{max-width:100%;border-radius:8px;border:1px solid var(--line)}
 <main>
 <section id="desk">
   <div class="kpis">
-    <div class="kpi"><b id="k-pool">-</b><span>本月可回撥的流失名單</span></div>
+    <div class="kpi"><b id="k-pool">-</b><span>本週可回撥的流失名單</span></div>
     <div class="kpi"><b id="k-top">-</b><span>建議優先撥打</span></div>
     <div class="kpi"><b id="k-skip">-</b><span>建議不打（空號／明確拒絕）</span></div>
     <div class="kpi"><b id="k-done">0</b><span>今天已回報結果</span></div>
@@ -94,10 +94,10 @@ img.chart{max-width:100%;border-radius:8px;border:1px solid var(--line)}
     <h2>代理每週自動跑一輪</h2>
     <div class="flow">
       <div class="step"><b>① 讀紀錄</b>讀 CRM 的顧問備註、試聽紀錄、開信與回訪官網。</div>
-      <div class="step"><b>② 萃取原因</b>本地小模型把隨手打的備註轉成「拒絕原因、時間偏好」等欄位。</div>
-      <div class="step"><b>③ 排序</b>回購機率模型算分，空號、明確拒絕自動排除。</div>
-      <div class="step"><b>④ 派發＋話術</b>依顧問名額派名單，每筆附上「為什麼現在打」與開場白。</div>
-      <div class="step"><b>⑤ 回饋</b>顧問按一下結果，下週自動重新訓練。</div>
+      <div class="step"><b>② 萃取原因</b>輕量分類器把隨手打的備註轉成 7 類拒絕原因（下一版換本地語言模型）。</div>
+      <div class="step"><b>③ 排序</b>回購機率模型算分，空號、明確拒絕標為建議不打。</div>
+      <div class="step"><b>④ 派發＋話術</b>平均分給各顧問，每筆附上「為什麼現在打」與開場白。</div>
+      <div class="step"><b>⑤ 回饋</b>收回顧問的撥打結果，代理每週併入歷史重新訓練。</div>
     </div>
   </div>
   <div class="panel">
@@ -107,7 +107,7 @@ img.chart{max-width:100%;border-radius:8px;border:1px solid var(--line)}
       <tr><td>挑名單</td><td style="text-align:left">依階段固定比例、派單日舊到新</td><td style="text-align:left">依每個人的回購機率</td></tr>
       <tr><td>顧問備註</td><td style="text-align:left">自由文字，沒人再看</td><td style="text-align:left">自動轉成原因欄位，進模型</td></tr>
       <tr><td>開場白</td><td style="text-align:left">每通自己想</td><td style="text-align:left">依上次拒絕原因給建議</td></tr>
-      <tr><td>無效撥打</td><td style="text-align:left">空號、拒絕還會被派到</td><td style="text-align:left">自動排除，改放 EDM 名單</td></tr>
+      <tr><td>無效撥打</td><td style="text-align:left">空號、拒絕還會被派到</td><td style="text-align:left">標為建議不打，可改轉 EDM</td></tr>
       <tr><td>個資</td><td style="text-align:left">—</td><td style="text-align:left">全部在公司內部電腦跑，不送雲端</td></tr>
     </table>
   </div>
@@ -116,24 +116,24 @@ img.chart{max-width:100%;border-radius:8px;border:1px solid var(--line)}
 <section id="proof" class="hide">
   <div class="panel">
     <h2>公開真實資料驗證（UCI Bank Marketing，41,188 通電話行銷，CC BY 4.0）</h2>
-    <p>依時間前 75% 訓練、後 25% 測試，撥打量固定 30%，和「依上次結果排序」的階段規則比較。</p>
+    <p>依時間前 75% 訓練、後 25% 測試；測試期 17 個月逐月比較，每月撥打量固定 30%，和「依上次結果排序」的階段規則比較。17 個月中 7 個月贏或打平，月份重抽的 95% 區間約 −4%～+14%，還不能排除是運氣，要靠 A/B 試行確認。</p>
     <div class="kpis" style="margin:12px 0 4px">
       <div class="kpi"><b id="u-up">-</b><span>同樣撥打量，成交增加</span></div>
       <div class="kpi"><b id="u-conv">-</b><span>成交筆數：階段規則 → ReLead</span></div>
       <div class="kpi"><b id="u-auc">-</b><span>排序準確度 AUC</span></div>
-      <div class="kpi"><b id="u-nomacro">-</b><span>拿掉時機訊號後（增益來自抓時機）</span></div>
+      <div class="kpi"><b id="u-recon">-</b><span>回撥族群：階段＋分數排序</span></div>
     </div>
   </div>
   <div class="warn">以下為模擬資料（程式產生的 47,703 筆名單，12 個月），用來驗證整條流程跑得通。規則是自己設定的，數字一定偏樂觀；成效請以上方公開真實資料為準。</div>
   <div class="kpis">
     <div class="kpi"><b id="p-auc">-</b><span>排序準確度 AUC（測試 10–12 月）</span></div>
     <div class="kpi"><b id="p-top">-</b><span>前 20% 名單涵蓋的成交</span></div>
-    <div class="kpi"><b id="p-up">-</b><span>同樣撥打量，成交增加</span></div>
-    <div class="kpi"><b id="p-save">-</b><span>達到同樣成交，少打的電話</span></div>
+    <div class="kpi"><b id="p-up">-</b><span>同樣撥打量，比較強的規則多</span></div>
+    <div class="kpi"><b id="p-strong">-</b><span>3 個月成交：較強規則 → ReLead</span></div>
   </div>
   <div class="panel">
     <h2>同樣撥打量（池子的 30%）比較</h2>
-    <table id="p-table"><tr><th>月份</th><th>可回撥名單</th><th>撥打數</th><th>現行規則成交</th><th>ReLead 成交</th></tr></table>
+    <table id="p-table"><tr><th>月份</th><th>可回撥名單</th><th>撥打數</th><th>現行做法</th><th>較強規則</th><th>ReLead</th></tr></table>
   </div>
   <div class="panel">
     <h2>前 X% 名單涵蓋多少成交</h2>
@@ -143,11 +143,16 @@ img.chart{max-width:100%;border-radius:8px;border:1px solid var(--line)}
     <h2>備註萃取（輕量基準模型）</h2>
     <p id="p-note"></p>
   </div>
+  <div class="panel">
+    <h2>代理每週重訓（模擬資料，冷啟動 500 筆、12 週、5 組抽樣）</h2>
+    <p id="p-agent"></p>
+  </div>
 </section>
 </main>
 <script>
 const LEADS = __DATA__;
 const M = __METRICS__;
+const AG = __AGENT__;
 const U = __PUBLIC__;
 const pct = x => (x*100).toFixed(0) + '%';
 const $ = s => document.querySelector(s);
@@ -201,17 +206,19 @@ render();
 const S = M.same_calls;
 $('#p-auc').textContent = M.scoring.auc.toFixed(2);
 $('#p-top').textContent = pct(M.scoring.top20_capture);
-$('#p-up').textContent = '+' + pct(S.uplift);
-$('#p-save').textContent = pct(S.calls_saved_for_same_conversions);
+$('#p-up').textContent = '+' + pct(S.uplift_vs_strong_rule);
+$('#p-strong').textContent = S.per_month.reduce((a,r)=>a+r.conv_rule_strong,0) + ' → ' + S.per_month.reduce((a,r)=>a+r.conv_ai,0);
 S.per_month.forEach(r => $('#p-table').insertAdjacentHTML('beforeend',
-  `<tr><td>${r.month} 月</td><td>${r.pool.toLocaleString()}</td><td>${r.calls.toLocaleString()}</td><td>${r.conv_rule}</td><td><b>${r.conv_ai}</b></td></tr>`));
+  `<tr><td>${r.month} 月</td><td>${r.pool.toLocaleString()}</td><td>${r.calls.toLocaleString()}</td><td>${r.conv_rule}</td><td>${r.conv_rule_strong}</td><td><b>${r.conv_ai}</b></td></tr>`));
 const N = M.note_extraction;
-const UA = U.all_leads, UN = U.all_leads_no_macro;
+const UA = U.all_leads, UR = U.recontact_trained_on_all;
 $('#u-up').textContent = '+' + pct(UA.uplift_ai);
 $('#u-conv').textContent = UA.conv_rule.toLocaleString() + ' → ' + UA.conv_ai.toLocaleString();
 $('#u-auc').textContent = UA.auc.toFixed(2);
-$('#u-nomacro').textContent = (UN.uplift_ai >= 0 ? '+' : '−') + pct(Math.abs(UN.uplift_ai));
-$('#p-note').textContent = `訓練時看過的寫法：準確率 ${pct(N.seen_phrasing_acc)}；沒看過的新寫法（${N.unseen_n} 句）：準確率 ${pct(N.unseen_phrasing_acc)}。新寫法掉到七成，所以正式版改用本地小型語言模型萃取，這是下一步要驗證的重點。`;
+$('#u-recon').textContent = '+' + pct(UR.uplift_rule_plus_ai);
+$('#p-note').textContent = `兩份手寫測試集（訓練沒看過的寫法）：140 句準確率 73%，之後才寫的 70 句保留集 61%。輕量分類器讀中文口語不夠準，工作台會同時顯示原始備註讓顧問確認；下一版換本地小型語言模型，用同樣兩份測試集比較。`;
+(function(){const c=AG.cold_start_500.summary||AG.cold_start_500;
+$('#p-agent').textContent='每週派出名單 → 只拿回有打的結果 → 併入歷史重新訓練。12 週累計成交：每週重訓 '+c.conv_agent_mean+' 筆，不重訓的固定模型 '+c.conv_static_mean+' 筆（+'+(c.uplift_mean*100).toFixed(1)+'%，5 組範圍 +'+(c.uplift_min*100).toFixed(1)+'%～+'+(c.uplift_max*100).toFixed(1)+'%，'+c.agent_wins+' 組全勝）；排序準確度 AUC 由 '+c.auc_agent_first4.toFixed(2)+' 升到 '+c.auc_agent_last4.toFixed(2)+'，固定模型 '+c.auc_static_first4.toFixed(2)+' → '+c.auc_static_last4.toFixed(2)+'。';})();
 </script>
 </body>
 </html>

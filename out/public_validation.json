@@ -1,59 +1,88 @@
 {
   "dataset": "UCI Bank Marketing (bank-additional-full), CC BY 4.0, doi:10.24432/C5K306",
+  "method": "per-month capacity 30%; rule baseline averaged over 5 random tie-break seeds",
   "all_leads": {
     "n_train": 30891,
     "n_test": 10297,
+    "months": 17,
+    "base_rate_train": 0.0642,
     "base_rate_test": 0.2581,
     "auc": 0.691,
     "top20_capture": 0.381,
-    "calls": 3089,
-    "conv_rule": 1153,
-    "conv_ai": 1342,
-    "conv_rule_plus_ai": 1230,
+    "calls": 3082,
+    "conv_rule": 1033,
+    "conv_ai": 1077,
+    "conv_rule_plus_ai": 1035,
     "conv_total": 2658,
-    "uplift_ai": 0.164,
-    "uplift_rule_plus_ai": 0.067
+    "uplift_ai": 0.043,
+    "uplift_rule_plus_ai": 0.002,
+    "months_ai_ge_rule": 7,
+    "uplift_ci95": [
+      -0.04,
+      0.144
+    ]
   },
   "all_leads_no_macro": {
     "n_train": 30891,
     "n_test": 10297,
+    "months": 17,
+    "base_rate_train": 0.0642,
     "base_rate_test": 0.2581,
     "auc": 0.557,
     "top20_capture": 0.255,
-    "calls": 3089,
-    "conv_rule": 1157,
-    "conv_ai": 1106,
-    "conv_rule_plus_ai": 1108,
+    "calls": 3082,
+    "conv_rule": 1033,
+    "conv_ai": 1050,
+    "conv_rule_plus_ai": 1053,
     "conv_total": 2658,
-    "uplift_ai": -0.044,
-    "uplift_rule_plus_ai": -0.042
+    "uplift_ai": 0.016,
+    "uplift_rule_plus_ai": 0.019,
+    "months_ai_ge_rule": 5,
+    "uplift_ci95": [
+      -0.057,
+      0.091
+    ]
   },
   "recontact_only": {
     "n_train": 1551,
     "n_test": 4074,
+    "months": 17,
+    "base_rate_train": 0.0986,
     "base_rate_test": 0.3304,
     "auc": 0.747,
     "top20_capture": 0.392,
-    "calls": 1222,
-    "conv_rule": 824,
-    "conv_ai": 739,
-    "conv_rule_plus_ai": 831,
+    "calls": 1214,
+    "conv_rule": 552,
+    "conv_ai": 518,
+    "conv_rule_plus_ai": 561,
     "conv_total": 1346,
-    "uplift_ai": -0.103,
-    "uplift_rule_plus_ai": 0.008
+    "uplift_ai": -0.062,
+    "uplift_rule_plus_ai": 0.016,
+    "months_ai_ge_rule": 2,
+    "uplift_ci95": [
+      -0.087,
+      -0.032
+    ]
   },
   "recontact_trained_on_all": {
     "n_train": 30891,
     "n_test": 4074,
+    "months": 17,
+    "base_rate_train": 0.0642,
     "base_rate_test": 0.3304,
     "auc": 0.76,
     "top20_capture": 0.416,
-    "calls": 1222,
-    "conv_rule": 827,
-    "conv_ai": 791,
-    "conv_rule_plus_ai": 830,
+    "calls": 1214,
+    "conv_rule": 552,
+    "conv_ai": 557,
+    "conv_rule_plus_ai": 568,
     "conv_total": 1346,
-    "uplift_ai": -0.044,
-    "uplift_rule_plus_ai": 0.004
+    "uplift_ai": 0.009,
+    "uplift_rule_plus_ai": 0.029,
+    "months_ai_ge_rule": 10,
+    "uplift_ci95": [
+      -0.02,
+      0.036
+    ]
   }
 }

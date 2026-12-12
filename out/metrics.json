@@ -29,6 +29,7 @@
         "pool": 3669,
         "calls": 1100,
         "conv_rule": 37,
+        "conv_rule_strong": 71,
         "conv_ai": 75,
         "conv_all": 103
       },
@@ -37,6 +38,7 @@
         "pool": 4347,
         "calls": 1303,
         "conv_rule": 60,
+        "conv_rule_strong": 135,
         "conv_ai": 153,
         "conv_all": 211
       },
@@ -45,14 +47,24 @@
         "pool": 3664,
         "calls": 1097,
         "conv_rule": 58,
+        "conv_rule_strong": 120,
         "conv_ai": 139,
         "conv_all": 185
       }
     ],
     "uplift": 1.368,
+    "uplift_vs_strong_rule": 0.126,
     "calls_saved_for_same_conversions": 0.757
   },
   "waste_calls_test": 2245,
+  "robustness_unseen_notes": {
+    "swapped_share": 0.3,
+    "reason_acc": 0.909,
+    "auc": 0.815,
+    "conv_rule_strong": 328,
+    "conv_ai": 359,
+    "uplift_vs_strong_rule": 0.095
+  },
   "data": {
     "rows": 47703,
     "months": 12,

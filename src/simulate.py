@@ -10,19 +10,23 @@ ReLead 名單回溫代理 — 模擬資料技術驗證
   lift.png          前 X% 名單涵蓋多少成交（模型 vs 現行規則）
 執行：python src/simulate.py   （CPU，約 10 秒）
 """
-import json, os, random
+import json, os, random, sys
+import joblib
 import numpy as np
 import pandas as pd
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.linear_model import LogisticRegression
 from sklearn.ensemble import HistGradientBoostingClassifier
 from sklearn.metrics import roc_auc_score, accuracy_score, f1_score
-from sklearn.model_selection import train_test_split
 
 SEED = 2027
 rng = np.random.default_rng(SEED)
 random.seed(SEED)
-OUT = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "out")
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+OUT = os.path.join(ROOT, "out")
+DATA = os.path.join(ROOT, "data")
+sys.path.insert(0, os.path.join(ROOT, "src"))
+from core import reasons_for, opener_for
 os.makedirs(OUT, exist_ok=True)
 
 # ---------- 1. 產生模擬名單（12 個月，每月約 4,000 筆流失名單） ----------
@@ -111,10 +115,11 @@ UNSEEN = {
 }
 unseen = [(n, k) for k, v in UNSEEN.items() for n in v]
 vec = TfidfVectorizer(analyzer="char_wb", ngram_range=(1, 3), min_df=2)
-Xn_train = vec.fit_transform(df["note"])
+note_train = df["month"] <= 9                     # 只用訓練月份的備註訓練萃取器
+Xn_train = vec.fit_transform(df.loc[note_train, "note"])
 clf_note = LogisticRegression(max_iter=2000)
-clf_note.fit(Xn_train, df["reason"])
-seen_acc = accuracy_score(df["reason"], clf_note.predict(Xn_train))
+clf_note.fit(Xn_train, df.loc[note_train, "reason"])
+seen_acc = accuracy_score(df.loc[note_train, "reason"], clf_note.predict(Xn_train))
 r_pred = clf_note.predict(vec.transform([n for n, _ in unseen]))
 note_acc = accuracy_score([k for _, k in unseen], r_pred)
 note_f1 = f1_score([k for _, k in unseen], r_pred, average="macro")
@@ -147,11 +152,36 @@ for m in (10, 11, 12):
     rule = pd.concat(picked_rule)
     k = len(rule)                          # 讓模型用「一樣多」的撥打量
     ai = pool.sort_values("score", ascending=False).head(k)
+    # 較強的對照：階段優先（試聽未成交 > 有效未試聽 > 名單未有效）、同階段新到舊、先排除空號與明確拒絕
+    stage_rank = pool["stage"].map({"試聽未成交": 0, "有效未試聽": 1, "名單未有效": 2})
+    fair = pool[~pool["reason_ai"].isin(["空號錯號", "不需要"])].assign(_r=stage_rank) \
+        .sort_values(["_r", "days_since"]).head(k)
     res.append(dict(month=m, pool=len(pool), calls=k,
-                    conv_rule=int(rule["converted"].sum()), conv_ai=int(ai["converted"].sum()),
-                    conv_all=int(pool["converted"].sum())))
+                    conv_rule=int(rule["converted"].sum()), conv_rule_strong=int(fair["converted"].sum()),
+                    conv_ai=int(ai["converted"].sum()), conv_all=int(pool["converted"].sum())))
 res = pd.DataFrame(res)
 uplift = res["conv_ai"].sum() / res["conv_rule"].sum() - 1
+uplift_strong = res["conv_ai"].sum() / res["conv_rule_strong"].sum() - 1
+
+# 穩健性：測試月份 30% 的備註換成訓練沒看過的寫法，讓萃取錯誤一路影響到排序
+rob = df[test].copy()
+rr = np.random.default_rng(SEED + 1)
+swap = rr.random(len(rob)) < 0.30
+rob.loc[swap, "note"] = [random.Random(i).choice(UNSEEN[r]) for i, r in zip(rob.index[swap], rob.loc[swap, "reason"])]
+rob["reason_ai"] = clf_note.predict(vec.transform(rob["note"]))
+Xr = pd.get_dummies(rob[FEATS], columns=["stage", "source", "goal", "reason_ai"], dtype=int).reindex(columns=X.columns, fill_value=0)
+rob["score"] = model.predict_proba(Xr)[:, 1]
+rob_ai = rob_strong = 0
+for m in (10, 11, 12):
+    pool = rob[rob["month"] == m]
+    k = int(res.loc[res["month"] == m, "calls"].iloc[0])
+    rob_ai += int(pool.sort_values("score", ascending=False).head(k)["converted"].sum())
+    rank = pool["stage"].map({"試聽未成交": 0, "有效未試聽": 1, "名單未有效": 2})
+    rob_strong += int(pool[~pool["reason_ai"].isin(["空號錯號", "不需要"])].assign(_r=rank)
+                      .sort_values(["_r", "days_since"]).head(k)["converted"].sum())
+robust = dict(swapped_share=0.30, reason_acc=round(float((rob["reason_ai"] == rob["reason"]).mean()), 3),
+              auc=round(float(roc_auc_score(rob["converted"], rob["score"])), 3),
+              conv_rule_strong=rob_strong, conv_ai=rob_ai, uplift_vs_strong_rule=round(rob_ai / rob_strong - 1, 3))
 
 # 少打多少電話就能達到現行規則的成交數
 needed = []
@@ -174,36 +204,16 @@ waste = df[test & df["reason_ai"].isin(["空號錯號", "不需要"])]
 metrics = dict(
     note_extraction=dict(seen_phrasing_acc=round(seen_acc, 3), unseen_phrasing_acc=round(note_acc, 3), unseen_macro_f1=round(note_f1, 3), unseen_n=len(unseen), classes=REASONS, model="TF-IDF 字元 n-gram + 邏輯迴歸（輕量基準）"),
     scoring=dict(auc=round(auc, 3), top20_capture=round(top20, 3), train_months="1-9", test_months="10-12", base_rate=round(float(df["converted"].mean()), 4)),
-    same_calls=dict(per_month=res.to_dict(orient="records"), uplift=round(float(uplift), 3), calls_saved_for_same_conversions=round(float(calls_saved), 3)),
+    same_calls=dict(per_month=res.to_dict(orient="records"), uplift=round(float(uplift), 3), uplift_vs_strong_rule=round(float(uplift_strong), 3), calls_saved_for_same_conversions=round(float(calls_saved), 3)),
     waste_calls_test=int(len(waste)),
+    robustness_unseen_notes=robust,
     data=dict(rows=len(df), months=MONTHS, cap_per_month=CAP, note="全部為模擬資料"),
 )
 with open(os.path.join(OUT, "metrics.json"), "w", encoding="utf-8") as f:
     json.dump(metrics, f, ensure_ascii=False, indent=2)
 
 # ---------- 5. 原型用樣本：12 月 300 筆，附理由與建議 ----------
-def reasons_for(r):
-    tags = []
-    if r["stage"] == "試聽未成交": tags.append("上過試聽課")
-    if r["edm_open"]: tags.append("近 30 天有開信")
-    if r["site_visit"]: tags.append("近 30 天回訪官網")
-    if r["source"] == "學員推薦": tags.append("學員推薦來的")
-    if r["reason_ai"] == "價格考量" and r["promo"]: tags.append("在意價格＋本月有檔期")
-    if r["reason_ai"] == "還在考慮": tags.append("上次說還在考慮")
-    if r["reason_ai"] == "時間太忙" and r["days_since"] > 180: tags.append("上次說忙，已過半年")
-    if r["reason_ai"] in ("空號錯號", "不需要"): tags.append("建議不打：" + r["reason_ai"])
-    if r["prior_calls"] >= 5: tags.append(f"已打過 {r['prior_calls']} 次")
-    return tags[:4]
-
-OPENERS = {
-    "價格考量": "上次您提到價格，這個月剛好有年底方案，想幫您算一下怎麼最划算。",
-    "時間太忙": "上次您說工作比較忙，想問最近節奏有沒有比較穩？我們現在有 25 分鐘的短課。",
-    "已在別處學": "想關心一下您目前的學習狀況，如果有卡關的地方，我們可以免費幫您做一次程度檢測。",
-    "還在考慮": "上次您說想再比較，我整理了一份差異表，想花兩分鐘跟您說重點。",
-    "多次未接": "傳一則簡訊先打招呼，附上預約連結，讓對方挑方便的時間。",
-    "不需要": "（建議不撥打，改放進季度 EDM 名單）",
-    "空號錯號": "（建議不撥打，標記資料錯誤）",
-}
+# reasons_for、opener_for 在 src/core.py（agent.py 共用）
 
 s = df[df["month"] == 12].sample(300, random_state=SEED).sort_values("score", ascending=False)
 sample = []
@@ -211,7 +221,7 @@ for _, r in s.iterrows():
     sample.append(dict(id=r["lead_id"], stage=r["stage"], source=r["source"], goal=r["goal"], age=int(r["age"]),
                        prior_calls=int(r["prior_calls"]), days_since=int(r["days_since"]), note=r["note"],
                        reason_ai=r["reason_ai"], score=round(float(r["score"]), 4), why=reasons_for(r),
-                       opener=OPENERS[r["reason_ai"]], converted=int(r["converted"])))
+                       opener=opener_for(r), converted=int(r["converted"])))
 with open(os.path.join(OUT, "leads_sample.json"), "w", encoding="utf-8") as f:
     json.dump(sample, f, ensure_ascii=False)
 
@@ -220,8 +230,12 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib import font_manager
-font_manager.fontManager.addfont("C:/Windows/Fonts/msjh.ttc")
-plt.rcParams["font.family"] = "Microsoft JhengHei"
+for _f in ("C:/Windows/Fonts/msjh.ttc", "/System/Library/Fonts/PingFang.ttc",
+           "/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc"):   # Windows／macOS／Linux 擇一
+    if os.path.exists(_f):
+        font_manager.fontManager.addfont(_f)
+        plt.rcParams["font.family"] = font_manager.FontProperties(fname=_f).get_name()
+        break
 fig, ax = plt.subplots(figsize=(6.4, 3.6), dpi=200)
 xs = [0] + [c[0] * 100 for c in curve]
 ys = [0] + [c[1] * 100 for c in curve]
@@ -240,6 +254,10 @@ ax.set_title("模擬資料驗證：測試月份 10–12 月", fontsize=10)
 fig.tight_layout()
 fig.savefig(os.path.join(OUT, "lift.png"))
 
-import sys
+# ---------- 7. 給 agent.py 用：模擬名單與備註萃取器（data/ 不進版控） ----------
+os.makedirs(DATA, exist_ok=True)
+df.drop(columns=["score"]).to_csv(os.path.join(DATA, "sim_leads.csv"), index=False, encoding="utf-8-sig")
+joblib.dump(dict(vec=vec, clf=clf_note), os.path.join(DATA, "note_model.joblib"))
+
 sys.stdout.reconfigure(encoding="utf-8")
 print(json.dumps(metrics, ensure_ascii=False, indent=2))

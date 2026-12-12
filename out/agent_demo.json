@@ -1,0 +1,216 @@
+{
+  "note": "全部為模擬資料；回饋只用有撥打的名單（真實情況拿不到沒打的人的結果）；每週撥打量固定為池子 30%",
+  "warm_9_months": {
+    "summary": {
+      "conv_static": 372,
+      "conv_agent": 372,
+      "uplift_vs_static": 0.0,
+      "auc_agent_first4": 0.811,
+      "auc_agent_last4": 0.815,
+      "auc_static_first4": 0.811,
+      "auc_static_last4": 0.807
+    },
+    "weeks": [
+      {
+        "week": 1,
+        "pool": 880,
+        "calls": 263,
+        "skipped": 161,
+        "conv_static": 15,
+        "conv_agent": 15,
+        "auc_agent": 0.814,
+        "auc_static": 0.814,
+        "history_rows": 36286
+      },
+      {
+        "week": 2,
+        "pool": 915,
+        "calls": 273,
+        "skipped": 186,
+        "conv_static": 26,
+        "conv_agent": 25,
+        "auc_agent": 0.832,
+        "auc_static": 0.84,
+        "history_rows": 36559
+      },
+      {
+        "week": 3,
+        "pool": 989,
+        "calls": 295,
+        "skipped": 196,
+        "conv_static": 25,
+        "conv_agent": 27,
+        "auc_agent": 0.825,
+        "auc_static": 0.813,
+        "history_rows": 36854
+      },
+      {
+        "week": 4,
+        "pool": 885,
+        "calls": 263,
+        "skipped": 164,
+        "conv_static": 10,
+        "conv_agent": 11,
+        "auc_agent": 0.773,
+        "auc_static": 0.776,
+        "history_rows": 37117
+      },
+      {
+        "week": 5,
+        "pool": 1081,
+        "calls": 323,
+        "skipped": 211,
+        "conv_static": 37,
+        "conv_agent": 39,
+        "auc_agent": 0.814,
+        "auc_static": 0.816,
+        "history_rows": 37440
+      },
+      {
+        "week": 6,
+        "pool": 1127,
+        "calls": 337,
+        "skipped": 215,
+        "conv_static": 40,
+        "conv_agent": 39,
+        "auc_agent": 0.805,
+        "auc_static": 0.806,
+        "history_rows": 37777
+      },
+      {
+        "week": 7,
+        "pool": 1054,
+        "calls": 315,
+        "skipped": 190,
+        "conv_static": 41,
+        "conv_agent": 39,
+        "auc_agent": 0.82,
+        "auc_static": 0.804,
+        "history_rows": 38092
+      },
+      {
+        "week": 8,
+        "pool": 1085,
+        "calls": 324,
+        "skipped": 227,
+        "conv_static": 37,
+        "conv_agent": 37,
+        "auc_agent": 0.846,
+        "auc_static": 0.839,
+        "history_rows": 38416
+      },
+      {
+        "week": 9,
+        "pool": 870,
+        "calls": 260,
+        "skipped": 146,
+        "conv_static": 31,
+        "conv_agent": 30,
+        "auc_agent": 0.804,
+        "auc_static": 0.799,
+        "history_rows": 38676
+      },
+      {
+        "week": 10,
+        "pool": 921,
+        "calls": 275,
+        "skipped": 178,
+        "conv_static": 31,
+        "conv_agent": 30,
+        "auc_agent": 0.798,
+        "auc_static": 0.798,
+        "history_rows": 38951
+      },
+      {
+        "week": 11,
+        "pool": 962,
+        "calls": 287,
+        "skipped": 180,
+        "conv_static": 35,
+        "conv_agent": 36,
+        "auc_agent": 0.812,
+        "auc_static": 0.799,
+        "history_rows": 39238
+      },
+      {
+        "week": 12,
+        "pool": 911,
+        "calls": 271,
+        "skipped": 191,
+        "conv_static": 44,
+        "conv_agent": 44,
+        "auc_agent": 0.845,
+        "auc_static": 0.832,
+        "history_rows": 39509
+      }
+    ]
+  },
+  "cold_start_500": {
+    "summary": {
+      "history_start_rows": 500,
+      "samples": 5,
+      "conv_agent_mean": 325.2,
+      "conv_static_mean": 297.2,
+      "uplift_mean": 0.094,
+      "uplift_min": 0.045,
+      "uplift_max": 0.128,
+      "agent_wins": 5,
+      "auc_agent_first4": 0.7,
+      "auc_agent_last4": 0.759,
+      "auc_static_first4": 0.698,
+      "auc_static_last4": 0.694
+    },
+    "samples": [
+      {
+        "conv_static": 290,
+        "conv_agent": 319,
+        "uplift_vs_static": 0.1,
+        "auc_agent_first4": 0.681,
+        "auc_agent_last4": 0.773,
+        "auc_static_first4": 0.683,
+        "auc_static_last4": 0.678,
+        "sample_seed": 2027
+      },
+      {
+        "conv_static": 312,
+        "conv_agent": 326,
+        "uplift_vs_static": 0.045,
+        "auc_agent_first4": 0.701,
+        "auc_agent_last4": 0.759,
+        "auc_static_first4": 0.687,
+        "auc_static_last4": 0.728,
+        "sample_seed": 1
+      },
+      {
+        "conv_static": 296,
+        "conv_agent": 334,
+        "uplift_vs_static": 0.128,
+        "auc_agent_first4": 0.739,
+        "auc_agent_last4": 0.759,
+        "auc_static_first4": 0.731,
+        "auc_static_last4": 0.661,
+        "sample_seed": 2
+      },
+      {
+        "conv_static": 298,
+        "conv_agent": 334,
+        "uplift_vs_static": 0.121,
+        "auc_agent_first4": 0.689,
+        "auc_agent_last4": 0.761,
+        "auc_static_first4": 0.687,
+        "auc_static_last4": 0.693,
+        "sample_seed": 3
+      },
+      {
+        "conv_static": 290,
+        "conv_agent": 313,
+        "uplift_vs_static": 0.079,
+        "auc_agent_first4": 0.692,
+        "auc_agent_last4": 0.742,
+        "auc_static_first4": 0.703,
+        "auc_static_last4": 0.708,
+        "sample_seed": 4
+      }
+    ]
+  }
+}
